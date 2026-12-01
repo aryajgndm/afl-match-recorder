@@ -87,14 +87,14 @@ export function calculateMatchScore(
 }
 
 /**
- * Extra-time ends when a team achieves a two-goal lead during extra time
+ * Extra-time ends immediately on a golden goal (first goal scored in extra time).
  */
-export function checkExtraTimeTwoGoalLead(
+export function checkExtraTimeGoldenGoal(
   team1EtScore: number,
   team2EtScore: number
 ): { clinched: boolean; winnerLead: number } {
   const diff = team1EtScore - team2EtScore;
-  if (Math.abs(diff) >= 2) {
+  if (Math.abs(diff) >= 1) {
     return { clinched: true, winnerLead: diff };
   }
   return { clinched: false, winnerLead: diff };

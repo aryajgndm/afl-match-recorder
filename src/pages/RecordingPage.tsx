@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Fixture, MatchEvent, Quarter, Team } from '../types';
 import { matchStorage } from '../lib/storage';
 import { api } from '../lib/api';
-import { calculateMatchScore, checkExtraTimeTwoGoalLead } from '../lib/scoring';
+import { calculateMatchScore, checkExtraTimeGoldenGoal } from '../lib/scoring';
 import { resolveNewCard } from '../lib/disciplinary';
 import { TEAMS } from '../data/teams';
 import { MatchHeader } from '../components/recording/MatchHeader';
@@ -72,13 +72,15 @@ export const RecordingPage: React.FC<RecordingPageProps> = ({
     return calculateMatchScore(events, team1, team2);
   }, [events, team1, team2]);
 
-  // Extra time eligibility: tied after Q4 or already has ET goals
-  const isExtraTimeActive = score.isExtraTime;
+  // Extra time eligibility: tied at Q4/ET or already has ET goals
+  const isExtraTimeActive =
+    score.isExtraTime ||
+    ((currentQuarter === 'q4' || currentQuarter === 'et') && score.team1Total === score.team2Total);
 
-  // Extra time sudden death check (two goal lead)
-  const etLead = useMemo(() => {
+  // Extra time sudden death check (golden goal)
+  const etGoldenGoal = useMemo(() => {
     if (!isExtraTimeActive) return { clinched: false };
-    return checkExtraTimeTwoGoalLead(
+    return checkExtraTimeGoldenGoal(
       score.team1QuarterScores.et,
       score.team2QuarterScores.et
     );
@@ -217,10 +219,10 @@ export const RecordingPage: React.FC<RecordingPageProps> = ({
         />
 
         <div className="w-full max-w-md mx-auto px-4 pt-1">
-          {/* Extra time banner if two goal lead achieved */}
-          {isExtraTimeActive && etLead.clinched && (
+          {/* Extra time banner if golden goal scored */}
+          {isExtraTimeActive && etGoldenGoal.clinched && (
             <div className="bg-amber-950/60 border border-amber-600/50 rounded-2xl p-2.5 mb-2 text-center text-xs font-bold text-amber-200 font-sans">
-              ★ Two-goal extra time lead reached! Match is ready for final submission.
+              ★ Golden goal scored in extra time! Match is ready for final submission.
             </div>
           )}
 

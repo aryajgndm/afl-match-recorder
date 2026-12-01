@@ -125,6 +125,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
 
   const handleSaveGoal = () => {
     if (!scorerId) return;
+    if (currentQuarter === 'et' && hasExtraTimeGoal && !editingEvent) return;
 
     const effectiveMinute = Math.min(minute, maxMinute);
 
@@ -203,6 +204,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   if (isExtraTimeActive) {
     quartersList.push('et');
   }
+
+  // Golden goal rule: extra time ends immediately once 1 goal is scored in ET
+  const hasExtraTimeGoal = events.some((e) => e.quarter === 'et' && e.type === 'goal');
+  const isEtGoalLocked = currentQuarter === 'et' && hasExtraTimeGoal && !editingEvent;
 
   // Selected card player disciplinary state
   const selectedCardPlayerState = cardPlayerId ? disciplinaryMap.get(cardPlayerId) : null;
@@ -533,9 +538,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
               <button
                 type="button"
                 onClick={handleSaveGoal}
-                disabled={!scorerId}
+                disabled={!scorerId || isEtGoalLocked}
+                title={isEtGoalLocked ? 'Golden goal already scored in extra time' : undefined}
                 className={`px-5 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase transition-all active:scale-95 ${
-                  scorerId
+                  scorerId && !isEtGoalLocked
                     ? 'bg-white hover:bg-neutral-200 text-black shadow-sm'
                     : 'bg-[#242424] text-neutral-500 border border-[#383838] cursor-not-allowed'
                 }`}
